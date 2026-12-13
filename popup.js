@@ -1,4 +1,4 @@
-import { sites, defaultSiteIds, siteCatalog, matchingSite, parseWebsite, hostPermission } from "./sites.js";
+import { defaultSiteIds, siteCatalog, matchingSite, parseWebsite } from "./sites.js";
 
 const master = document.querySelector("#enabled");
 const list = document.querySelector("#sites");
@@ -35,10 +35,6 @@ additional.addEventListener("submit", async event => {
   website.disabled = true;
   additional.querySelector("button").disabled = true;
   try {
-    if (!existing && !await chrome.permissions.request(hostPermission(domain))) {
-      formError.textContent = "Allow access to this website to add it.";
-      return;
-    }
     if (await request({ type: "add", url })) {
       website.value = "";
       additional.hidden = true;
@@ -68,22 +64,7 @@ function render() {
       input.setAttribute("role", "switch");
       input.checked = settings.enabled && Boolean(settings.selected[site.id]);
       input.disabled = !settings.enabled;
-      input.addEventListener("change", async () => {
-        if (input.checked && !sites.includes(site)) {
-          try {
-            if (!await chrome.permissions.request(hostPermission(site.domains[0]))) {
-              input.checked = false;
-              status.textContent = "Allow access to this website to block it.";
-              return;
-            }
-          } catch {
-            input.checked = false;
-            status.textContent = "Couldn’t request website access. Try again.";
-            return;
-          }
-        }
-        await request({ type: "set", site: site.id, value: input.checked });
-      });
+      input.addEventListener("change", () => request({ type: "set", site: site.id, value: input.checked }));
       label.append(name, input);
       list.append(label);
     }
