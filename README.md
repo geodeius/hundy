@@ -1,3 +1,22 @@
 # Hundy
 
-Hundy is a Chrome extension for blocking selected social media sites.
+Hundy is a Chrome extension that blocks selected social media sites.
+
+## Install locally
+
+1. Open `chrome://extensions` in Chrome.
+2. Enable Developer mode.
+3. Select **Load unpacked** and choose the Hundy folder containing `manifest.json`.
+4. Open Hundy from the extensions menu.
+
+## Use Hundy
+
+The red rocker switch turns blocking on (I) or off (O). Select the sites you want blocked using the individual switches. X, YouTube, Reddit and Instagram appear initially. Add Facebook, TikTok or Threads using **Add new**.
+
+For example, enabling the rocker and X blocks both x.com and twitter.com, including their subdomains. Turning off the rocker pauses blocking while preserving the selections.
+
+## Development
+
+The extension uses Manifest V3, JavaScript, HTML, CSS and local Chrome storage. No build step or backend is required. Reload the extension from Chrome's extensions page after editing files.
+
+See [the engineering plan](ENGINEERING-PLAN.md) for architecture and acceptance checks. Live Chrome acceptance testing is pending.
