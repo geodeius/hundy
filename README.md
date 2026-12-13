@@ -11,7 +11,7 @@ Hundy is a Chrome extension that blocks selected social media sites.
 
 ## Use Hundy
 
-The red rocker switch turns blocking on (I) or off (O). Select the sites you want blocked using the individual switches. X, YouTube, Reddit and Instagram appear initially. Add Facebook, TikTok or Threads using **Add new**.
+The red rocker switch turns blocking on (I) or off (O). Select the sites you want blocked using the individual switches. X, YouTube, Reddit and Instagram appear initially. Select **Add new**, paste a website URL or domain, and choose **Add website**. For example, paste `https://www.linkedin.com/feed/` to add LinkedIn’s domain. Chrome asks permission for a new custom domain. The new switch starts off.
 
 For example, enabling the rocker and X blocks both x.com and twitter.com, including their subdomains. Turning off the rocker clears all site selections. Turning it back on leaves each site off until you select it again.
 

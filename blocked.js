@@ -1,8 +1,16 @@
-import { sites } from "./sites.js";
+import { sites, parseWebsite } from "./sites.js";
 
 const siteId = new URLSearchParams(location.search).get("site");
 const site = sites.find(candidate => candidate.id === siteId);
 if (site) document.querySelector("#heading").textContent = site.name + " is blocked";
+else if (siteId?.startsWith("custom:")) {
+  try {
+    const domain = parseWebsite(siteId.slice("custom:".length));
+    document.querySelector("#heading").textContent = domain + " is blocked";
+  } catch {
+    // Invalid or missing site ID uses the generic heading.
+  }
+}
 
 const leave = document.querySelector("#leave");
 const canGoBack = window.navigation?.canGoBack ?? history.length > 1;
