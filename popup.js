@@ -1,7 +1,6 @@
 import { sites, defaultSiteIds } from "./sites.js";
 
 const master = document.querySelector("#enabled");
-const powerLabel = document.querySelector("#power-label");
 const list = document.querySelector("#sites");
 const add = document.querySelector("#add");
 const additional = document.querySelector("#additional-sites");
@@ -16,7 +15,6 @@ add.addEventListener("click", () => {
 
 function render() {
   master.checked = settings.enabled;
-  powerLabel.textContent = settings.enabled ? "On" : "Off";
   master.disabled = false;
   const visible = new Set(settings.visible ?? defaultSiteIds);
   list.replaceChildren();
