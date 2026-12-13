@@ -7,12 +7,12 @@ Hundy blocks selected social media sites in Chrome. V1 has one master switch, a 
 ## Architecture
 
 - Use Manifest V3 with plain HTML, CSS, and JavaScript. Ship the source directly as an unpacked extension during development.
-- Keep the platform IDs, domain aliases, display names, and stable rule IDs in one catalog. Custom websites use an optional, per-domain host permission requested when the user adds a URL.
+- Keep the platform IDs, domain aliases, display names, and stable rule IDs in one catalog. Custom websites use declarative block rules, which require no additional site-specific host permissions.
 - Store the master switch, visible site IDs, custom domains, and selected site IDs in chrome.storage.local. Start with blocking off and no sites selected. Switching the master off clears the selected sites. Switching it on enables individual selection without restoring previous selections.
 - The service worker owns settings writes. Serialize changes so two popup windows can't overwrite each other's changes. Keep the popup disabled while applying a change, and show an error if the worker can't apply it.
-- Derive dynamic declarativeNetRequest rules from settings and apply them in one update. Use domain matching and main-frame redirects so embedded content doesn't trigger a full-page block. Chrome applies the rules independently of whether the popup is open.
+- Derive dynamic declarativeNetRequest rules from settings and apply them in one update. Use domain matching and main-frame rules so embedded content does not trigger a full-page block. Built-in platforms use redirects and custom websites use browser-level blocking. Chrome applies the rules independently of whether the popup is open.
 - Reconcile rules on install, startup, and popup load. If applying a settings change fails, restore the previous settings and rules. Browser storage and rule updates are separate operations, so a worker interruption between writes can leave a mismatch until reconciliation.
-- After installing rules, redirect matching tabs already open. Read tab URLs through the site-specific host grants. A tab closing mid-update is an isolated failure.
+- After installing rules, redirect matching tabs already open when their URL is accessible through the built-in host grants. Custom sites are blocked on their next navigation or reload. A tab closing mid-update is an isolated failure.
 - Redirect to an extension-owned page with the platform ID only. Page copy never includes the full destination URL. Expose only that page to web navigation so links from other sites can land there. Use no backend, browsing history log, or telemetry.
 
 ## Interaction contract

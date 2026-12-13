@@ -5,7 +5,7 @@
   "description": "Block the social media sites you choose.",
   "permissions": [
     "storage",
-    "declarativeNetRequestWithHostAccess"
+    "declarativeNetRequest"
   ],
   "host_permissions": [
     "*://*.x.com/*",
@@ -37,9 +37,5 @@
         "<all_urls>"
       ]
     }
-  ],
-  "optional_host_permissions": [
-    "http://*/*",
-    "https://*/*"
   ]
 }

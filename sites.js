@@ -36,10 +36,6 @@ export function parseWebsite(value) {
   return domain;
 }
 
-export function hostPermission(domain) {
-  return { origins: ["*://*." + domain + "/*"] };
-}
-
 export function matchingSite(url, candidates) {
   if (!url) return undefined;
   const { protocol, hostname } = new URL(url);
