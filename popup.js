@@ -8,14 +8,15 @@ const additional = document.querySelector("#additional-sites");
 const status = document.querySelector("#status");
 let settings;
 
-master.addEventListener("click", () => request({ type: "set", value: !settings.enabled }));
+master.addEventListener("change", () => request({ type: "set", value: master.checked }));
 add.addEventListener("click", () => {
   additional.hidden = !additional.hidden;
   add.setAttribute("aria-expanded", String(!additional.hidden));
 });
 
 function render() {
-  powerLabel.textContent = settings.enabled ? "Turn off" : "Turn on";
+  master.checked = settings.enabled;
+  powerLabel.textContent = settings.enabled ? "On" : "Off";
   master.disabled = false;
   const visible = new Set(settings.visible ?? defaultSiteIds);
   list.replaceChildren();

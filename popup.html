@@ -12,10 +12,10 @@
     <header class="popup-header">
       <div class="brand-row">
         <h1>Hundy</h1>
-        <button class="power" id="enabled" type="button" disabled>
-          <span class="power-icon" aria-hidden="true"></span>
-          <span id="power-label">Turn on</span>
-        </button>
+        <label class="master-switch">
+          <span id="power-label" aria-hidden="true">Off</span>
+          <input id="enabled" type="checkbox" role="switch" aria-label="Blocking" disabled>
+        </label>
       </div>
       <p>Manage your time and limit some application screen time</p>
     </header>
