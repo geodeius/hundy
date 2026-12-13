@@ -9,11 +9,24 @@
 </head>
 <body class="popup">
   <main>
-    <h1>Hundy</h1>
-    <label class="row"><span>Blocking</span><input id="enabled" type="checkbox" role="switch" disabled></label>
-    <h2>Sites to block</h2>
-    <div id="sites"></div>
-    <p id="status" role="status"></p>
+    <header class="popup-header">
+      <div class="brand-row">
+        <h1>Hundy</h1>
+        <button class="power" id="enabled" type="button" disabled>
+          <span class="power-icon" aria-hidden="true"></span>
+          <span id="power-label">Turn on</span>
+        </button>
+      </div>
+      <p>Manage your time and limit some application screen time</p>
+    </header>
+    <section class="site-section" aria-label="Sites to block">
+      <div id="sites"></div>
+      <button class="add-row" id="add" type="button" aria-expanded="false" aria-controls="additional-sites" disabled>
+        <span>Add new</span><span class="add-icon" aria-hidden="true">+</span>
+      </button>
+      <div id="additional-sites" hidden></div>
+      <p id="status" role="status"></p>
+    </section>
   </main>
 </body>
 </html>

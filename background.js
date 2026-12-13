@@ -1,6 +1,6 @@
-import { activeSites, blockedPath, matchingSite, sites } from "./sites.js";
+import { activeSites, blockedPath, matchingSite, sites, defaultSiteIds } from "./sites.js";
 
-const defaults = { enabled: false, selected: {} };
+const defaults = { enabled: false, selected: {}, visible: defaultSiteIds };
 const rulesApi = chrome.declarativeNetRequest;
 let queue = Promise.resolve();
 
@@ -12,7 +12,7 @@ function enqueue(operation) {
 
 async function readSettings() {
   const { settings = defaults } = await chrome.storage.local.get("settings");
-  return settings;
+  return { ...defaults, ...settings };
 }
 
 async function reconcile(settings) {
@@ -48,12 +48,18 @@ chrome.runtime.onStartup.addListener(() => enqueue(async () => reconcile(await r
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.url !== chrome.runtime.getURL("popup.html")) return;
-  if (message?.type !== "get" && message?.type !== "set") return;
+  if (!["get", "set", "add"].includes(message?.type)) return;
   enqueue(async () => {
     const previous = await readSettings();
     if (message.type === "get") {
       await reconcile(previous);
       return previous;
+    }
+    if (message.type === "add") {
+      if (!sites.some(site => site.id === message.site)) throw new Error("Unknown site");
+      const next = { ...previous, visible: [...new Set([...previous.visible, message.site])] };
+      await chrome.storage.local.set({ settings: next });
+      return next;
     }
     if (typeof message.value !== "boolean") throw new Error("Invalid setting");
     const next = message.site === undefined

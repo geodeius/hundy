@@ -1,29 +1,59 @@
-import { sites } from "./sites.js";
+import { sites, defaultSiteIds } from "./sites.js";
 
 const master = document.querySelector("#enabled");
+const powerLabel = document.querySelector("#power-label");
 const list = document.querySelector("#sites");
+const add = document.querySelector("#add");
+const additional = document.querySelector("#additional-sites");
 const status = document.querySelector("#status");
-const inputs = new Map();
 let settings;
 
-master.addEventListener("change", () => request({ type: "set", value: master.checked }));
-for (const site of sites) {
-  const label = document.createElement("label");
-  label.className = "row";
-  const name = document.createElement("span");
-  name.textContent = site.name;
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.setAttribute("role", "switch");
-  input.addEventListener("change", () => request({ type: "set", site: site.id, value: input.checked }));
-  inputs.set(site.id, input);
-  label.append(name, input);
-  list.append(label);
+master.addEventListener("click", () => request({ type: "set", value: !settings.enabled }));
+add.addEventListener("click", () => {
+  additional.hidden = !additional.hidden;
+  add.setAttribute("aria-expanded", String(!additional.hidden));
+});
+
+function render() {
+  powerLabel.textContent = settings.enabled ? "Turn off" : "Turn on";
+  master.disabled = false;
+  const visible = new Set(settings.visible ?? defaultSiteIds);
+  list.replaceChildren();
+  additional.replaceChildren();
+  for (const site of sites) {
+    if (visible.has(site.id)) {
+      const label = document.createElement("label");
+      label.className = "row";
+      const name = document.createElement("span");
+      name.textContent = site.name;
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.setAttribute("role", "switch");
+      input.checked = Boolean(settings.selected[site.id]);
+      input.addEventListener("change", () => request({ type: "set", site: site.id, value: input.checked }));
+      label.append(name, input);
+      list.append(label);
+    } else {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "site-option";
+      option.textContent = site.name;
+      option.addEventListener("click", async () => {
+        await request({ type: "add", site: site.id });
+        if (settings.visible.includes(site.id)) {
+          additional.hidden = true;
+          add.setAttribute("aria-expanded", "false");
+        }
+      });
+      additional.append(option);
+    }
+  }
+  add.hidden = additional.childElementCount === 0;
+  add.disabled = false;
 }
 
 async function request(message) {
-  const controls = [master, ...inputs.values()];
-  controls.forEach(control => { control.disabled = true; });
+  for (const control of document.querySelectorAll("button, input")) control.disabled = true;
   status.textContent = "";
   try {
     const result = await chrome.runtime.sendMessage(message);
@@ -34,11 +64,7 @@ async function request(message) {
       ? "Couldn’t load settings. Reopen Hundy to retry."
       : "Couldn’t update blocking. Try again.";
   } finally {
-    if (settings) {
-      master.checked = settings.enabled;
-      for (const [id, input] of inputs) input.checked = Boolean(settings.selected[id]);
-      controls.forEach(control => { control.disabled = false; });
-    }
+    if (settings) render();
   }
 }
 

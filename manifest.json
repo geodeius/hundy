@@ -3,12 +3,39 @@
   "name": "Hundy",
   "version": "0.1.0",
   "description": "Block the social media sites you choose.",
-  "permissions": ["storage", "declarativeNetRequestWithHostAccess"],
-  "host_permissions": ["*://*.x.com/*", "*://*.twitter.com/*"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_popup": "popup.html" },
-  "web_accessible_resources": [{
-    "resources": ["blocked.html"],
-    "matches": ["<all_urls>"]
-  }]
+  "permissions": [
+    "storage",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "*://*.x.com/*",
+    "*://*.twitter.com/*",
+    "*://*.youtube.com/*",
+    "*://*.youtu.be/*",
+    "*://*.reddit.com/*",
+    "*://*.redd.it/*",
+    "*://*.instagram.com/*",
+    "*://*.facebook.com/*",
+    "*://*.fb.com/*",
+    "*://*.tiktok.com/*",
+    "*://*.threads.net/*",
+    "*://*.threads.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }
