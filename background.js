@@ -1,6 +1,6 @@
-import { activeSites, blockedPath, matchingSite, sites, defaultSiteIds } from "./sites.js";
+import { activeSites, blockedPath, matchingSite, defaultSiteIds, siteCatalog, parseWebsite, hostPermission } from "./sites.js";
 
-const defaults = { enabled: false, selected: {}, visible: defaultSiteIds };
+const defaults = { enabled: false, selected: {}, visible: defaultSiteIds, customSites: [] };
 const rulesApi = chrome.declarativeNetRequest;
 let queue = Promise.resolve();
 
@@ -17,11 +17,22 @@ async function readSettings() {
     current.selected = {};
     await chrome.storage.local.set({ settings: current });
   }
+  for (const site of current.customSites) {
+    if (current.selected[site.id] && !await chrome.permissions.contains(hostPermission(site.domains[0]))) {
+      current.selected = { ...current.selected, [site.id]: false };
+      await chrome.storage.local.set({ settings: current });
+    }
+  }
   return current;
 }
 
 async function reconcile(settings) {
-  const blocking = activeSites(settings);
+  const blocking = [];
+  for (const site of activeSites(settings)) {
+    if (!site.id.startsWith("custom:") || await chrome.permissions.contains(hostPermission(site.domains[0]))) {
+      blocking.push(site);
+    }
+  }
   const existing = await rulesApi.getDynamicRules();
   await rulesApi.updateDynamicRules({
     removeRuleIds: existing.map(rule => rule.id),
@@ -50,6 +61,7 @@ async function reconcile(settings) {
 
 chrome.runtime.onInstalled.addListener(() => enqueue(async () => reconcile(await readSettings())));
 chrome.runtime.onStartup.addListener(() => enqueue(async () => reconcile(await readSettings())));
+chrome.permissions.onRemoved.addListener(() => enqueue(async () => reconcile(await readSettings())));
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.url !== chrome.runtime.getURL("popup.html")) return;
@@ -61,8 +73,36 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       return previous;
     }
     if (message.type === "add") {
-      if (!sites.some(site => site.id === message.site)) throw new Error("Unknown site");
-      const next = { ...previous, visible: [...new Set([...previous.visible, message.site])] };
+      let domain;
+      try {
+        domain = parseWebsite(message.url);
+      } catch (error) {
+        return { ...previous, formError: error.message };
+      }
+      const catalog = siteCatalog(previous);
+      const existing = matchingSite("https://" + domain, catalog);
+      if (existing && previous.visible.includes(existing.id)) {
+        return { ...previous, formError: "This website is already on your list." };
+      }
+      if (existing) {
+        const next = { ...previous, visible: [...previous.visible, existing.id] };
+        await chrome.storage.local.set({ settings: next });
+        return next;
+      }
+      if (!await chrome.permissions.contains(hostPermission(domain))) {
+        return { ...previous, formError: "Allow access to this website to add it." };
+      }
+      const site = {
+        id: "custom:" + domain,
+        ruleId: Math.max(...catalog.map(item => item.ruleId)) + 1,
+        name: domain,
+        domains: [domain],
+      };
+      const next = {
+        ...previous,
+        visible: [...previous.visible, site.id],
+        customSites: [...previous.customSites, site],
+      };
       await chrome.storage.local.set({ settings: next });
       return next;
     }
@@ -71,8 +111,12 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       ? { ...previous, enabled: message.value, selected: message.value ? previous.selected : {} }
       : { ...previous, selected: { ...previous.selected, [message.site]: message.value } };
     if (message.site !== undefined) {
-      if (!sites.some(site => site.id === message.site)) throw new Error("Unknown site");
+      const site = siteCatalog(previous).find(item => item.id === message.site);
+      if (!site) throw new Error("Unknown site");
       if (!previous.enabled) return previous;
+      if (message.value && site.id.startsWith("custom:") && !await chrome.permissions.contains(hostPermission(site.domains[0]))) {
+        throw new Error("Website permission required");
+      }
     }
     await chrome.storage.local.set({ settings: next });
     try {

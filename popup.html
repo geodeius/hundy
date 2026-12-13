@@ -29,7 +29,12 @@
       <button class="add-row" id="add" type="button" aria-expanded="false" aria-controls="additional-sites" disabled>
         <span>Add new</span><span class="add-icon" aria-hidden="true">+</span>
       </button>
-      <div id="additional-sites" hidden></div>
+      <form id="additional-sites" hidden novalidate>
+        <label for="website-url">Website URL</label>
+        <input id="website-url" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" required>
+        <button class="add-submit" type="submit">Add website</button>
+        <p id="form-error" role="alert"></p>
+      </form>
       <p id="status" role="status"></p>
     </section>
   </main>

@@ -2,13 +2,13 @@
 
 ## Goal and release scope
 
-Hundy blocks selected social media sites in Chrome. V1 has one master switch, an expandable catalog (X, YouTube, Reddit, Instagram, Facebook, TikTok, and Threads), and a page that explains why a site didn't open. Begin with X, including x.com, twitter.com, and their subdomains. Use immediate toggles and a local-only settings model. Schedules, custom domains, and delayed unblocking can follow once the core flow is reliable.
+Hundy blocks selected social media sites in Chrome. V1 has one master switch, a catalog of built-in and user-added website domains (including X, YouTube, Reddit, Instagram, Facebook, TikTok, and Threads), and a page that explains why a site didn't open. Begin with X, including x.com, twitter.com, and their subdomains. Use immediate toggles and a local-only settings model. Schedules and delayed unblocking can follow once the core flow is reliable.
 
 ## Architecture
 
 - Use Manifest V3 with plain HTML, CSS, and JavaScript. Ship the source directly as an unpacked extension during development.
-- Keep the platform IDs, domain aliases, display names, and stable rule IDs in one catalog. Adding an entry also requires reviewing its manifest host permissions.
-- Store the master switch, visible site IDs, and selected site IDs in chrome.storage.local. Start with blocking off and no sites selected. Switching the master off clears the selected sites. Switching it on enables individual selection without restoring previous selections.
+- Keep the platform IDs, domain aliases, display names, and stable rule IDs in one catalog. Custom websites use an optional, per-domain host permission requested when the user adds a URL.
+- Store the master switch, visible site IDs, custom domains, and selected site IDs in chrome.storage.local. Start with blocking off and no sites selected. Switching the master off clears the selected sites. Switching it on enables individual selection without restoring previous selections.
 - The service worker owns settings writes. Serialize changes so two popup windows can't overwrite each other's changes. Keep the popup disabled while applying a change, and show an error if the worker can't apply it.
 - Derive dynamic declarativeNetRequest rules from settings and apply them in one update. Use domain matching and main-frame redirects so embedded content doesn't trigger a full-page block. Chrome applies the rules independently of whether the popup is open.
 - Reconcile rules on install, startup, and popup load. If applying a settings change fails, restore the previous settings and rules. Browser storage and rule updates are separate operations, so a worker interruption between writes can leave a mismatch until reconciliation.
@@ -41,6 +41,6 @@ Open chrome://extensions, turn on Developer mode, choose Load unpacked, and sele
 
 ## Current status
 
-The seven-platform catalog, dark popup, electrical rocker-style master switch, individual site switches, Add new menu, and blocked page are implemented. X, YouTube, Reddit, and Instagram appear initially. Facebook, TikTok, and Threads can be added from the menu.
+The seven-platform catalog, dark popup, electrical rocker-style master switch, individual site switches, Add new menu, and blocked page are implemented. X, YouTube, Reddit, and Instagram appear initially. Any supported website domain can be added from the URL field. The new switch starts off.
 
-Static checks and mocked worker checks cover syntax, settings migration, catalog expansion, rule generation, and master switch reset. Live Chrome acceptance testing remains pending.
+Static checks and mocked worker checks cover syntax, settings migration, catalog expansion, custom website validation, rule generation, and master switch reset. Live Chrome acceptance testing remains pending.

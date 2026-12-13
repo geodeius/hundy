@@ -149,16 +149,33 @@ button { font: inherit; padding: 8px 16px; cursor: pointer; }
   color: #0a0a0a;
   font-size: 22px;
 }
-.site-option {
+#additional-sites {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+#additional-sites label { font-size: 14px; color: #cac9c9; }
+#website-url {
+  box-sizing: border-box;
   width: 100%;
-  text-align: left;
+  border: 1px solid #858585;
+  border-radius: 8px;
+  padding: 12px;
   background: #303030;
   color: #fff;
-  border: 0;
-  padding: 12px;
-  margin-top: 6px;
-  border-radius: 8px;
+  font: inherit;
 }
+.add-submit {
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #0a0a0a;
+  font-weight: 600;
+}
+#form-error { margin: 0; color: #ffaaaa; font-size: 13px; }
+#form-error:empty { display: none; }
+.popup .row span { overflow-wrap: anywhere; min-width: 0; }
+.popup .row input { flex-shrink: 0; }
 .popup button:focus-visible, .popup input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .popup button:disabled, .popup input:disabled { opacity: .5; cursor: not-allowed; }
 [hidden] { display: none !important; }
