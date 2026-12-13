@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hundy</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <main>
+    <header class="popup-header">
+      <div class="brand-row">
+        <h1>Hundy</h1>
+        <label class="master-switch">
+          <input id="enabled" type="checkbox" role="switch" aria-label="Blocking" disabled>
+          <span class="rocker-housing" aria-hidden="true">
+            <span class="rocker-face">
+              <span class="rocker-off"></span>
+              <span class="rocker-on"></span>
+            </span>
+          </span>
+        </label>
+      </div>
+      <p>Manage your time and limit some application screen time</p>
+    </header>
+    <section class="site-section" aria-label="Sites to block">
+      <div id="sites"></div>
+      <button class="add-row" id="add" type="button" aria-expanded="false" aria-controls="additional-sites" disabled>
+        <span>Add new</span><span class="add-icon" aria-hidden="true">+</span>
+      </button>
+      <div id="additional-sites" hidden></div>
+      <p id="status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
