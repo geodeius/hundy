@@ -12,7 +12,12 @@ function enqueue(operation) {
 
 async function readSettings() {
   const { settings = defaults } = await chrome.storage.local.get("settings");
-  return { ...defaults, ...settings };
+  const current = { ...defaults, ...settings };
+  if (!current.enabled && Object.keys(current.selected).length) {
+    current.selected = {};
+    await chrome.storage.local.set({ settings: current });
+  }
+  return current;
 }
 
 async function reconcile(settings) {
@@ -63,10 +68,11 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     }
     if (typeof message.value !== "boolean") throw new Error("Invalid setting");
     const next = message.site === undefined
-      ? { ...previous, enabled: message.value }
+      ? { ...previous, enabled: message.value, selected: message.value ? previous.selected : {} }
       : { ...previous, selected: { ...previous.selected, [message.site]: message.value } };
-    if (message.site !== undefined && !sites.some(site => site.id === message.site)) {
-      throw new Error("Unknown site");
+    if (message.site !== undefined) {
+      if (!sites.some(site => site.id === message.site)) throw new Error("Unknown site");
+      if (!previous.enabled) return previous;
     }
     await chrome.storage.local.set({ settings: next });
     try {
