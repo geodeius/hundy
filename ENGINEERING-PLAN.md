@@ -8,7 +8,7 @@ Hundy blocks selected social media sites in Chrome. V1 has one master switch, an
 
 - Use Manifest V3 with plain HTML, CSS, and JavaScript. Ship the source directly as an unpacked extension during development.
 - Keep the platform IDs, domain aliases, display names, and stable rule IDs in one catalog. Adding an entry also requires reviewing its manifest host permissions.
-- Store the master switch, visible site IDs, and selected site IDs in chrome.storage.local. Start with blocking off and no sites selected. Switching the master off preserves the selected sites.
+- Store the master switch, visible site IDs, and selected site IDs in chrome.storage.local. Start with blocking off and no sites selected. Switching the master off clears the selected sites. Switching it on enables individual selection without restoring previous selections.
 - The service worker owns settings writes. Serialize changes so two popup windows can't overwrite each other's changes. Keep the popup disabled while applying a change, and show an error if the worker can't apply it.
 - Derive dynamic declarativeNetRequest rules from settings and apply them in one update. Use domain matching and main-frame redirects so embedded content doesn't trigger a full-page block. Chrome applies the rules independently of whether the popup is open.
 - Reconcile rules on install, startup, and popup load. If applying a settings change fails, restore the previous settings and rules. Browser storage and rule updates are separate operations, so a worker interruption between writes can leave a mismatch until reconciliation.
@@ -19,7 +19,8 @@ Hundy blocks selected social media sites in Chrome. V1 has one master switch, an
 
 | Scenario | Expected behavior |
 |---|---|
-| Master off, X selected | X opens. The X selection remains saved. |
+| Master switched off while X is selected | X opens. All site toggles turn off. |
+| Master switched back on | All site toggles stay off until individually enabled. |
 | Master on, X selected | x.com, twitter.com, and subdomains redirect to “X (Twitter) is blocked.” |
 | Master on, X cleared | X opens. Other selected sites remain blocked. |
 | X open when activated | The existing tab switches to the blocked page. |
@@ -31,7 +32,7 @@ Hundy blocks selected social media sites in Chrome. V1 has one master switch, an
 
 1. **X vertical slice.** Build the extension shell, service worker, popup, and blocked page. Load unpacked in Chrome. Verify direct visits, bookmarks, links from unrelated origins, mobile aliases, and already-open tabs.
 2. **State and failure cases.** Verify Chrome restart and extension reload with blocking on and off. Exercise toggles across two windows, rapid toggles, a tab closed mid-update, and a rejected rules update. Confirm a lookalike such as x.com.example.org stays accessible.
-3. **Catalog expansion.** Add Instagram, Reddit, TikTok, and Facebook, with verified aliases and scoped host grants. Confirm that each toggle acts independently and that the master switch pauses and restores the whole selection.
+3. **Catalog expansion.** Add Instagram, Reddit, TikTok, and Facebook, with verified aliases and scoped host grants. Confirm that each toggle acts independently and that the master switch clears the whole selection when turned off and leaves it clear when turned on.
 4. **Release readiness.** Verify keyboard use, focus visibility, light and dark modes, readable error copy, and a permission review. Add Chrome Web Store materials if distribution is requested.
 
 ## Local install
@@ -42,4 +43,4 @@ Open chrome://extensions, turn on Developer mode, choose Load unpacked, and sele
 
 The seven-platform catalog, dark popup, electrical rocker-style master switch, individual site switches, Add new menu, and blocked page are implemented. X, YouTube, Reddit, and Instagram appear initially. Facebook, TikTok, and Threads can be added from the menu.
 
-Static checks and mocked worker checks cover syntax, settings migration, catalog expansion, rule generation, and pause/resume. Live Chrome acceptance testing remains pending.
+Static checks and mocked worker checks cover syntax, settings migration, catalog expansion, rule generation, and master switch reset. Live Chrome acceptance testing remains pending.

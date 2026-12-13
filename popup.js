@@ -28,7 +28,8 @@ function render() {
       const input = document.createElement("input");
       input.type = "checkbox";
       input.setAttribute("role", "switch");
-      input.checked = Boolean(settings.selected[site.id]);
+      input.checked = settings.enabled && Boolean(settings.selected[site.id]);
+      input.disabled = !settings.enabled;
       input.addEventListener("change", () => request({ type: "set", site: site.id, value: input.checked }));
       label.append(name, input);
       list.append(label);
